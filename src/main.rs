@@ -1094,7 +1094,14 @@ fn wire_global(remove: bool) -> Result<Vec<String>, String> {
             write_atomic(&file, &text)?;
         }
         report.push(format!("skill: {}", file.display()));
+        #[cfg(unix)]
         report.extend(link_claude_skill(&home, &skill, &link)?);
+        #[cfg(not(unix))]
+        report.push(format!(
+            "note: Claude Code needs a copy of {} in {} on this system",
+            skill.display(),
+            link.display()
+        ));
     }
     let harnesses: [(&str, &str, Harness); 3] = [
         (".omp/agent", "AGENTS.md", Harness::Omp),
@@ -1128,6 +1135,7 @@ fn wire_global(remove: bool) -> Result<Vec<String>, String> {
 }
 
 /// Claude Code reads only `~/.claude/skills`, so it gets a link to the shared copy.
+#[cfg(unix)]
 fn link_claude_skill(home: &Path, skill: &Path, link: &Path) -> Result<Option<String>, String> {
     if !home.join(".claude/skills").is_dir() {
         return Ok(None);
@@ -1154,15 +1162,13 @@ fn link_claude_skill(home: &Path, skill: &Path, link: &Path) -> Result<Option<St
             ));
         }
     }
-    #[cfg(unix)]
     std::os::unix::fs::symlink("../../.agents/skills/agent-ask", link)
         .map_err(|err| format!("cannot link {}: {err}", link.display()))?;
-    #[cfg(not(unix))]
-    copy_dir(skill, link)?;
     Ok(Some(format!("linked {}", link.display())))
 }
 
 /// Whether a path was written by this tool: a directory holding our skill, or our text.
+#[cfg(unix)]
 fn ours(path: &Path, meta: &fs::Metadata) -> bool {
     let text = if meta.is_dir() {
         fs::read_to_string(path.join("SKILL.md"))
@@ -1179,28 +1185,6 @@ fn remove_any(path: &Path) -> Result<(), String> {
         fs::remove_file(path)
     };
     result.map_err(|err| format!("cannot remove {}: {err}", path.display()))
-}
-
-#[cfg(not(unix))]
-fn copy_dir(from: &Path, to: &Path) -> Result<(), String> {
-    fs::create_dir_all(to).map_err(|err| format!("cannot create {}: {err}", to.display()))?;
-    for entry in
-        fs::read_dir(from).map_err(|err| format!("cannot read {}: {err}", from.display()))?
-    {
-        let entry = entry.map_err(|err| format!("cannot read {}: {err}", from.display()))?;
-        let (source, target) = (entry.path(), to.join(entry.file_name()));
-        if entry
-            .file_type()
-            .map_err(|err| format!("cannot read {}: {err}", from.display()))?
-            .is_dir()
-        {
-            copy_dir(&source, &target)?;
-        } else {
-            fs::copy(&source, &target)
-                .map_err(|err| format!("cannot copy {}: {err}", source.display()))?;
-        }
-    }
-    Ok(())
 }
 
 /// The directory `install --to DIR` named; the default is `~/.local/bin`.
