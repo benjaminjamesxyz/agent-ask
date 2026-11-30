@@ -1,0 +1,16 @@
+[package]
+name = "agent-ask"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+description = "Multiple-choice questions from an AI agent to the user, with every answer kept in the project for later sessions"
+publish = false
+
+[dependencies]
+# The terminal prompt of `ask`; its default features add filters and macros that are not used.
+inquire = { version = "0.9", default-features = false, features = ["crossterm"] }
+
+[profile.release]
+strip = true
+lto = true
+codegen-units = 1
