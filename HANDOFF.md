@@ -1,7 +1,7 @@
 <!-- handoff:v1 -->
 # Handoff: project-session-plan
 
-Updated: 2026-11-30T12:04:35Z · branch `master` · HEAD `f21ea30` · tree: dirty (5 paths)
+Updated: 2026-11-30T12:16:46Z · branch `master` · HEAD `23cb8b8` · tree: clean
 
 > **Next agent:** read this whole file before changing anything, then run `handoff check`.
 > Where this file and the repo disagree, trust the repo. Record every finding as you go
@@ -38,9 +38,11 @@ Updated: 2026-11-30T12:04:35Z · branch `master` · HEAD `f21ea30` · tree: dirt
 - Multi-question form: ask --question/--option/--why per question, record --question/--answer/--option; short positional form kept; stdout one answer per line; (i/n) counter; cancel saves nothing; same question twice refused; install reports updated vs added — verified by: 24 tests green after the last edit (11 unit, 9 CLI, 4 PTY: batch of list, single option and text box answered through a real terminal); live omp pty console shows (1/2) with three options <!-- 2026-11-30T11:41:56Z no-head -->
 - Reasoning made mandatory and visible: three flags per question, recommendation marked and preselected, Send back row with note on stdout (exit 5), Checked/Why/Recommend stored and recalled; policy, skill and README updated; reinstalled — verified by: 27 tests green after the last edit (12 unit, 9 CLI, 6 PTY: reasoning shown, Enter takes the recommendation, prefilled text box, send back exits 5 with the note); live omp pty console shows the reasoned prompt <!-- 2026-11-30T11:49:56Z no-head -->
 - Pushed to github.com:benjaminjamesxyz/agent-ask (public), branch master tracking origin/master — verified by: git push exit 0; git ls-remote shows master at the local HEAD <!-- 2026-11-30T12:00:16Z f21ea30 -->
+- Release v0.1.0 published: four tarballs (x86_64 and aarch64 Linux, x86_64 and arm64 macOS, each with binary, README and LICENSE) plus SHA256SUMS, built by the Release workflow from tag v0.1.0 — verified by: CI green on ubuntu-24.04 and macos-15 for 23cb8b8; release run 46415402860 success in all 7 jobs; the linux x86_64 tarball matches SHA256SUMS, unpacks, and its binary prints agent-ask 0.1.0; all four assets answer HTTP 200 <!-- 2026-11-30T12:16:46Z 23cb8b8 -->
 
 ## How to verify
 - Full check — run: `cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test` — expect: clippy clean, 27 tests pass (needs util-linux script for the PTY tests) <!-- 2026-11-30T11:50:02Z no-head -->
 - Reasoned prompt renders in omp — run: `bash with pty true: timeout 6 agent-ask ask "Probe?" "Alpha" "Beta" --checked "nothing settles it yet" --why "it changes the probe" --recommend Beta` — expect: Checked, Why it matters and Recommend lines, then the options with Beta (recommended) preselected, Other and Send back; exit 124 from timeout <!-- 2026-11-30T11:50:02Z no-head -->
+- Release v0.1.0 exists — run: `curl -s https://api.github.com/repos/benjaminjamesxyz/agent-ask/releases/tags/v0.1.0 | jq -r '.assets[].name'` — expect: four agent-ask-0.1.0-<target>.tar.gz names and SHA256SUMS <!-- 2026-11-30T12:16:46Z 23cb8b8 -->
 
 ## Open questions
