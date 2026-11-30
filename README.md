@@ -68,9 +68,23 @@ and `AGENTS.md` imports that file, so the next session starts already knowing it
 
 ## Install
 
-You need Rust 1.100 or later.
+**Prebuilt binary.** Download `agent-ask-<version>-<target>.tar.gz` for your platform from
+the [latest release](https://github.com/benjaminjamesxyz/agent-ask/releases/latest) and
+check it against `SHA256SUMS`. Then unpack it and let the binary install itself:
 
 ```bash
+tar -xzf agent-ask-0.1.0-x86_64-unknown-linux-gnu.tar.gz
+./agent-ask-0.1.0-x86_64-unknown-linux-gnu/agent-ask install
+agent-ask --version
+```
+
+Releases cover Linux and macOS, on x86_64 and arm64.
+
+**From source.** You need Rust 1.100 or later.
+
+```bash
+git clone https://github.com/benjaminjamesxyz/agent-ask.git
+cd agent-ask
 cargo build --release
 target/release/agent-ask install
 ```
@@ -139,11 +153,16 @@ cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
 
 `tests/ask_tty.rs` drives `ask` through a real pseudo-terminal made by util-linux `script`,
 so it runs on Linux only. The text agents read lives in the constants of `src/main.rs`
-(`POLICY`, `PROJECT_BLOCK`, `skill_text`).
+(`POLICY`, `PROJECT_BLOCK`, `skill_text`). GitHub Actions runs the same checks on Linux and
+macOS for every push; a `v<version>` tag that matches `Cargo.toml` publishes a release.
 
 ## Not in this version
 
 - Hooks that record a question asked with the harness's own tool without the agent running
   `record` (a `PostToolUse` hook in Claude Code, `tool_result` in omp).
 - Multi-select: several options of one question at once.
-- A license. Pick one before publishing.
+- A Windows build: `install` links the Claude Code skill with a symlink, which is Unix only.
+
+## License
+
+GNU General Public License v2. See [LICENSE](LICENSE).
