@@ -26,3 +26,9 @@
 - The texts agents read are the constants in `src/main.rs` (`POLICY`, `PROJECT_BLOCK`,
   `skill_text`). Change them there; `agent-ask install` rewrites every harness file.
 - The `handoff` block above is maintained by `handoff wire`; leave it alone.
+
+<!-- agent-ask v1 -->
+Questions the user already answered in this project: @.agent-ask/answers.md
+When that file is not inlined above, read it (or run `agent-ask recall`) before asking the
+user anything, and do not re-ask a question it already answers unless the answer may be stale.
+<!-- /agent-ask v1 -->
